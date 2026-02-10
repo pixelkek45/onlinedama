@@ -218,7 +218,8 @@ function checkAuth(){ const token = localStorage.getItem('token'); if(!token){ s
 function connectToServer(){
   if(!checkAuth()) return;
   const token = localStorage.getItem('token');
-  const wsUrl = `ws://${location.host}?table=${tableId}&token=${encodeURIComponent(token)}`;
+  const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const wsUrl = `${protocol}//${location.host}?table=${tableId}&token=${encodeURIComponent(token)}`;
   try{ socket = new WebSocket(wsUrl); } catch(e){ showError('WebSocket bağlanamadı'); return; }
   socket.onopen = ()=>{ showSuccess('Bağlandı — rakip bekleniyor...'); try{ const payload = JSON.parse(atob(token.split('.')[1])); currentUsername = payload.username || currentUsername; }catch(e){} setTimeout(sendInitBoard,150); };
   socket.onmessage = (ev)=>{
@@ -417,3 +418,4 @@ document.addEventListener('contextmenu', e=>e.preventDefault());
 </script>
 </body>
 </html>
+
